@@ -1,0 +1,70 @@
+# ##########################################################
+# ####################### WARNING!!! #######################
+# 1-) All config option names should be unique across 
+# all different types of configurations.
+# 2-) Every file and directory are defined relative to 
+# 'mainDir' (see 'ConfigMgr' class).
+# 3-) There should be only two levels in this yaml file: 
+# -Type of the configuration-management
+#   -Config options that belongs to this config-management
+# ##########################################################
+eqnConf:
+  eqn_eqnName: "waveEqn2D" # See 'eqn_mapping.py' file for further details
+  eqn_isRetrOn: False
+  eqn_retractionTol: 2.0E-8 # 4 * 6e-9 (avg-eqn-qual) ~waveEqn2D_withNoExtFnU0_nrm
+  eqn_initT: 5.0
+  # Wave-equation-specific
+  eqn_waveEqnC: 1.0 # TODO: should be "eqn_waveEqnCsq"
+
+dataConf:
+  data_sampleFolder: "datasets"
+  data_fileName: "waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_train.npy"
+  data_validFileName: "waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_valid.npy"
+  data_padDim: 0
+  data_accTol: 8.0E-6 # Should be compatible with data step size and eqn satisfaction accuracy
+  data_batchSize: 100
+  data_shuffle: True
+  data_dropLast: False
+
+modelConf:
+  model_kanCalibrationPreset: waveEqn2D_validated_v1
+  model_kanTargetDomain:
+    - [0.30, 0.36]
+    - [0.30, 0.36]
+    - [0.250, 0.256]
+  model_kanTargetSpacing: [6.0e-4, 6.0e-4, 6.0e-4]
+  model_kanGridSize: 8
+  model_kanSplineOrder: 3
+  model_kanFeatureOrder: 2
+  model_name: "disNonTriSym_kanDict_v0"
+  model_mode: "Testing"
+  model_savedNumGens: 11
+
+trainTestConf:
+  trainTest_randomSeed: 1975
+  # Training-specific
+  trainTest_testMode: "qualTest"
+  trainTest_saveDir: "output"
+  trainTest_configFile: "qual_lieBraClo_kanXFOrd2XSOrd3XGrS8_ntrxTau2e3xQua5e2XspdTailxTRMS1e1xTF1e2xSRM50xSW1e2Xgatexslp50xfct5.json"
+  trainTest_logFile: "qual_lieBraClo_kanXFOrd2XSOrd3XGrS8_ntrxTau2e3xQua5e2XspdTailxTRMS1e1xTF1e2xSRM50xSW1e2Xgatexslp50xfct5.log"
+  trainTest_bkFile: "../checkpoints/qual_lieBraClo_kanXFOrd2XSOrd3XGrS8_ntrxTau2e3xQua5e2XspdTailxTRMS1e1xTF1e2xSRM50xSW1e2Xgatexslp50xfct5.pth"
+
+  trainTest_bracketZeroRelTol: 1.0E-10
+  trainTest_bracketCoeffPrintTol: 1.0E-10
+  trainTest_logStep: 100
+
+  trainTest_checkPntDir: "checkpoints"
+  trainTest_checkPntList: []
+  trainTest_checkPntGenList: []
+  trainTest_checkPntRestore: "discovered_generators"
+  
+  # trainTest_grpAct_numApp: 2
+  # trainTest_grpAct_activeGrps: [0, 1]
+  # trainTest_grpAct_eps: 1.0E-3
+  # trainTest_grpAct_expOrder: 2
+
+distConf:
+  dist_backend: "nccl"
+  dist_worldSize: 1 # Only this is supported right now...
+  dist_masterAddress: "127.0.0.1"
+  dist_masterPort: '8890'

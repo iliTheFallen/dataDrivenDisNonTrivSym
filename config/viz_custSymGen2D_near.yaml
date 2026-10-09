@@ -1,0 +1,101 @@
+# ##########################################################
+# ####################### WARNING!!! #######################
+# 1-) All config option names should be unique across
+# all different types of configurations.
+# 2-) Every file and directory are defined relative to
+# 'mainDir' (see 'ConfigMgr' class).
+# 3-) There should be only two levels in this yaml file:
+# -Type of the configuration-management
+#   -Config options that belongs to this config-management
+# ##########################################################
+vizConf:
+  viz_mode: "custSymGenApprox"
+  viz_sampleDir: "datasets"
+  viz_figuresDir: "figures"
+  viz_layout: [2, 3] # [row, col]
+  viz_alpha: 0.85
+  viz_lineWidth: 3.0
+  viz_fontSize: 12.0
+
+  # ############################## #
+  # Integral curve-related options #
+  # ############################## #
+  viz_integCurve_plotDim: 2
+  viz_integCurve_hasStartingPnts: True
+  viz_integCurve_startingPntsColor: "black"
+  viz_integCurve_startingPntsSize: 8.0
+  viz_integCurve_file: "waveEqn2D_InversionX_dsXp3xp1emin1Xp36xp1emin2Xtp250x256emin3X_kanXFOrd2XSOrd3XGrS8_maxBatch500_t1e1X100_integCurves2D.pdf"
+  viz_integCurve_subspaces: [
+    [0, 1],  # (x, y)
+    [0, 2],  # (x, t)
+    [1, 2],  # (y, t)
+    [0, 3],  # (x, u)
+    [1, 3],  # (y, u)
+    [2, 3]   # (t, u)
+  ]
+  viz_integCurve_axisLabels: [
+    ["$x$", "$y$"],
+    ["$x$", "$t$"],
+    ["$y$", "$t$"],
+    ["$x$", "$u$"],
+    ["$y$", "$u$"],
+    ["$t$", "$u$"]
+  ]
+  viz_integCurve_titles: [
+    "Projection onto x-y plane",
+    "Projection onto x-t plane",
+    "Projection onto y-t plane",
+    "Projection onto x-u plane",
+    "Projection onto y-u plane",
+    "Projection onto t-u plane"
+  ]
+
+  # ######################################### #
+  # Custom Symmetry Generator-related options #
+  # ######################################### #
+  viz_custSymGen_targetDataset: "waveEqn2D_nonTrivVecFiXinversion_X_t1e1X100_integCurve.npy"
+  viz_custSymGen_approxDataset: "waveEqn2D_InversionX_dsXp3xp1emin1Xp36xp1emin2Xtp250x256emin3X_kanXFOrd2XSOrd3XGrS8_maxBatch500_t1e1X100_integCurve.npy"
+  viz_custSymGen_targetGenIdx: 0
+  viz_custSymGen_approxGenIdx: 0
+
+  # Analytic target curves (active style below)
+  viz_custSymGen_targetColors: [
+    "#1F4E79",  # dark blue
+    "#9C2F00",  # burnt orange
+    "#006B5E",  # deep teal
+    "#6A3D9A",  # deep purple
+    "#8A5A00",  # dark ochre
+    "#2F6F89"   # blue gray
+  ]
+
+  # Discovered-span approximation curves (active style below)
+  viz_custSymGen_approxColors: [
+    "#56B4E9",  # sky blue
+    "#E69F00",  # orange
+    "#009E73",  # bluish green
+    "#CC79A7",  # reddish purple
+    "#F0C05A",  # golden yellow
+    "#00A6D6"   # cyan
+  ]
+
+  viz_custSymGen_targetLabels: [
+    "Analytic target",
+    "Analytic target",
+    "Analytic target",
+    "Analytic target",
+    "Analytic target",
+    "Analytic target"
+  ]
+  viz_custSymGen_approxLabels: [
+    "Approximation",
+    "Approximation",
+    "Approximation",
+    "Approximation",
+    "Approximation",
+    "Approximation"
+  ]
+
+  viz_custSymGen_targetLineStyle: "--"
+  viz_custSymGen_approxLineStyle: "-"
+  viz_custSymGen_hasLegend: True
+  viz_custSymGen_legendLoc: "best"

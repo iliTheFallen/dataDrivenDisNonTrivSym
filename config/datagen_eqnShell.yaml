@@ -1,0 +1,44 @@
+# ##########################################################
+# ####################### WARNING!!! #######################
+# 1-) All config option names should be unique across 
+# all different types of configurations.
+# 2-) Every file and directory are defined relative to 
+# 'mainDir' (see 'ConfigMgr' class).
+# 3-) There should be only two levels in this yaml file: 
+# -Type of the configuration-management
+#   -Config options that belongs to this config-management
+# ##########################################################
+eqnConf:
+  eqn_eqnName: "waveEqn2D" # See 'eqn_mapping.py' file for further details
+  eqn_isRetrOn: False
+  eqn_initT: 5.0
+  # Wave-equation-specific
+  eqn_waveEqnC: 1.0
+  
+dataGenConf:
+  datagen_perturbThreshold: 6.0e-4
+  datagen_perturbMaxAttempts: 50
+  datagen_perturbBatchSize: 100
+  datagen_generationMode: "equationShell" # Do not change it!
+  datagen_sampleDir: "datasets"
+  datagen_file: "waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1.npy"
+  datagen_dsRatio: 0.2
+  datagen_numSmpl: [101, 101, 11]
+  datagen_domainSt: [0.30, 0.30, 0.25]
+  datagen_domainEn: [0.36, 0.36, 0.256]
+  datagen_numCores: 2
+  datagen_circRegR: 0.0
+  datagen_isPerturbedSamples: True
+  datagen_perturbedEps: 1.0E-2
+  
+  # Equation shell dataset generation
+  datagen_eqnShell_genMode: "RandomEqnShellGenerator"
+  datagen_eqnShell_projectTol: 1.0E-10
+  datagen_eqnShell_projectMaxIter: 5
+  datagen_eqnShell_projectBatchSize: 8192
+  datagen_eqnShell_fiberScale: 1.0
+  
+
+
+
+

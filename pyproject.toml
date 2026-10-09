@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools~=80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "disNonTriSym"
+version = "0.1.0"
+description = "Nature Communications reproduction of operator-theoretic DE symmetry discovery"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "torch~=2.9.1",
+    "numpy~=1.26.4",
+    "matplotlib~=3.10.7",
+    "scipy~=1.16.3",
+    "tqdm~=4.67.1",
+    "PyYAML~=6.0.3",
+    "torchdiffeq~=0.2.5",
+    "findiff~=0.12.2",
+    "psutil~=7.2.1",
+    "qpth~=0.0.18",
+    "torchviz~=0.0.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["disNonTriSym", "disNonTriSym.*"]

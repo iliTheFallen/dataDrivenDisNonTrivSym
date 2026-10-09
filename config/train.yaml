@@ -1,0 +1,115 @@
+# ####################### !!WARNING!! #######################
+# 1-) All config option names should be unique across 
+# all different types of configurations.
+# 2-) Every file and directory are defined relative to 
+# 'mainDir' (see 'ConfigMgr' class).
+# 3-) There should be only two levels in this yaml file: 
+# -Type of the configuration-management
+#   -Config options that belongs to this config-management
+# ###########################################################
+# TODO: Remove those unnecessary fields
+eqnConf:
+  eqn_eqnName: "waveEqn2D" # See 'eqn_mapping.py' file for further details
+  eqn_isRetrOn: False
+  eqn_retractionTol: 2.4E-8 # 4 * 6e-9 (avg-eqn-qual) ~waveEqn2D_withNoExtFnU0_nrm
+  eqn_initT: 5.0
+  # Wave-equation-specific
+  eqn_waveEqnC: 1.0 # TODO: should be "eqn_waveEqnCsq"
+
+dataConf:
+  data_sampleFolder: "datasets"
+  data_fileName: "waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_train.npy"
+  data_validFileName: "waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_valid.npy"
+  data_padDim: 0
+  data_accTol: 8.0E-6 # Should be compatible with data step size and eqn satisfaction accuracy
+  data_batchSize: 100
+  data_shuffle: True
+  data_dropLast: False
+
+modelConf:
+  model_kanCalibrationPreset: waveEqn2D_validated_v1
+  model_kanTargetDomain:
+    - [0.30, 0.36]
+    - [0.30, 0.36]
+    - [0.250, 0.256]
+  model_kanTargetSpacing: [6.0e-4, 6.0e-4, 6.0e-4]
+  model_kanGridSize: 8
+  model_kanSplineOrder: 3
+  model_kanFeatureOrder: 2
+  model_name: "disNonTriSym_kanDict_v0"
+  model_mode: "Training"
+  model_upToDim: -1
+  model_savedNumGens: 0
+  model_isSavedGenUnderTr: False
+  model_prefix: "symGen_ep10_Adamx2e4x0XRegrEps1e8xTh1e10xmu2Xt1e2x2e3Xtau2e1_kanXFOrd2XSOrd3XGrS8_ntrxTau2e3xQua5e2XspdTailxTRMS1e1xTF1e2xSRM50xSW1e2Xgatexslp50xfct5"
+
+trainTestConf:
+  trainTest_rspStartGridSize: 4
+  trainTest_rspNumLevels: 3
+  trainTest_rspRowChunkSize: 128
+  trainTest_gradClipStart: 0.5
+  trainTest_gradClipIncrement: 0.01
+  trainTest_gradClipMax: 0.75
+  trainTest_adamBetas: [0.90, 0.99]
+  trainTest_weightDecay: 0.0
+  trainTest_kanNTRWeight: 1.0
+  trainTest_kanMinNormWeight: 1.0
+  trainTest_kanNTRGateSlope: 50.0
+  trainTest_kanNTRGateFactor: 5.0
+  trainTest_kanInitVisibleRMS: 5.0e-2
+  trainTest_symCheckpointImproveFactor: 0.98
+  trainTest_ntrCheckpointImproveFactor: 1.02
+  trainTest_randomSeed: 1975
+  trainTest_liAnchorSamples: 10000
+  trainTest_infAnchorSamples: 2000
+  trainTest_epochIncrementPerGenerator: 20
+  trainTest_kanMinBlockRMS: 5.0e-3
+  trainTest_kanNTRRatioThreshold: 2.0e-3
+  trainTest_kanNTRQuantile: 0.05
+  trainTest_kanGammaStart: 100.0
+  trainTest_kanGammaFinal: 10000.0
+  trainTest_kanSpeedTargetRMS: 0.1
+  trainTest_kanSpeedTailFraction: 1.0e-2
+  trainTest_kanSpeedRhoMax: 50.0
+  trainTest_kanSpeedSpikeWeight: 1.0e-2
+  trainTest_kanInitMaxTries: 128
+  trainTest_kanRowChunkSize: 512
+  trainTest_symRawRMSAcceptance: 2.0e-8
+  trainTest_trainMode: "symGenTrain"
+  trainTest_saveDir: "output"
+  trainTest_configFile: "waveEqn2D_ep10_Adamx2e4x0XRegrEps1e8xTh1e10xmu2Xt1e2x2e3Xtau2e1_kanXFOrd2XSOrd3XGrS8_ntrxTau2e3xQua5e2XspdTailxTRMS1e1xTF1e2xSRM50xSW1e2Xgatexslp50xfct5.json"
+  trainTest_logFile: "symGen_ep10_Adamx2e4x0XRegrEps1e8xTh1e10xmu2Xt1e2x2e3Xtau2e1_kanXFOrd2XSOrd3XGrS8_ntrxTau2e3xQua5e2XspdTailxTRMS1e1xTF1e2xSRM50xSW1e2Xgatexslp50xfct5.log"
+  trainTest_dEpoches: 10
+  trainTest_tolDHalt: 5.0E-10
+  trainTest_logStep: 100
+  trainTest_valLogStep: 10
+  trainTest_validStep: 1
+
+  trainTest_checkPntDir: "checkpoints"
+  trainTest_checkPntList: []
+  trainTest_checkPntGenList: []
+  trainTest_checkPntRestore: ""
+  
+  # Optimizer-specific
+  trainTest_optims: ["Adam"]
+  trainTest_learningRate: [2.0E-4]
+  trainTest_hasScheduler: [False]
+  trainTest_pctStart: [0.3]
+  trainTest_divFactor: [10.0]
+  trainTest_finalDivFactor: [10.0]
+  trainTest_isScalingOn: [False]
+  trainTest_smoothing: 0.9
+  trainTest_schVerbose: True
+  trainTest_initT: 2.0 # 3.0 / 21295.54 ~ 3 * (1.03) ** 300
+  trainTest_isSimpleBenchmarkOn: False
+  # SymGenOptimizer-specific
+  trainTest_tol_ntr: 6.0E-4 # > 5.76E-6 = (4 * 6e-4[step-size])**2
+  trainTest_tol_ind: 0.1
+  trainTest_tol_dep: 2.0E-8
+  trainTest_eps_dep: 6.0E-4
+
+distConf:
+  dist_backend: "nccl"
+  dist_worldSize: 1 # Only this is supported right now...
+  dist_masterAddress: "127.0.0.1"
+  dist_masterPort: '8881'

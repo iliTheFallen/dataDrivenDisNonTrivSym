@@ -1,0 +1,95 @@
+# ##########################################################
+# ####################### WARNING!!! #######################
+# 1-) All config option names should be unique across 
+# all different types of configurations.
+# 2-) Every file and directory are defined relative to 
+# 'mainDir' (see 'ConfigMgr' class).
+# 3-) There should be only two levels in this yaml file: 
+# -Type of the configuration-management
+#   -Config options that belongs to this config-management
+# 
+# The purpose:
+# It is designed for evaluating approximated known generator
+# and constructing its associated integral curves.
+# ##########################################################
+
+eqnConf:
+  eqn_eqnName: "waveEqn2D" # See 'eqn_mapping.py' file for further details
+  eqn_isRetrOn: False
+  eqn_retractionTol: 2.4E-8 # 4 * 6e-9 (avg-eqn-qual) ~waveEqn2D_withNoExtFnU0_nrm
+  eqn_initT: 5.0
+  # Wave-equation-specific
+  eqn_waveEqnC: 1.0
+
+# 'Discovered-symmetry' generators related config options
+modelConf:
+  model_kanCalibrationPreset: waveEqn2D_validated_v1
+  model_kanTargetDomain:
+    - [0.30, 0.36]
+    - [0.30, 0.36]
+    - [0.250, 0.256]
+  model_kanTargetSpacing: [6.0e-4, 6.0e-4, 6.0e-4]
+  model_kanGridSize: 8
+  model_kanSplineOrder: 3
+  model_kanFeatureOrder: 2
+  model_name: "disNonTriSym_kanDictv0"
+  model_mode: "Testing"
+  model_evalOrder: 0
+  model_savedNumGens: 11
+
+custSymGenConf:
+  model_custSymGen_name: "waveEqn2D_InversionX_KANDictv0"
+  model_custSymGen_evalOrder: 0
+  model_custSymGen_basisIsSymbolic: True # Ignored for now
+  model_custSymGen_isUnnormalized: False # Ignored for now
+  
+dataGenConf:
+  datagen_generationMode: "vecField" # Do not change it!
+  datagen_sampleDir: "datasets"
+  datagen_file: "waveEqn2D_InversionX_dsXp3xp1emin1Xp36xp1emin2Xtp250x256emin3X_kanXFOrd2XSOrd3XGrS8_maxBatch500_vecFi.npy"
+  datagen_numCores: 4
+  # Do not worry about the 'stepSize' to match of the jet-space dataset! They are just 
+  # points where the vector field is evaluated! However, it should be compatible with the training domain 
+  # of discovered-generators; unless it is a vector field with a closed-form from the vector field factory.
+  datagen_numSmpl: [101, 101, 11, 5]
+  datagen_domainSt: [0.30, 0.30, 0.250, -0.6] # (x, y, t, u)
+  datagen_domainEn: [0.36, 0.36, 0.256, 0.6] # (x, y, t, u)
+  datagen_dsRatio: 0. # If no training/validation split is necessary, set it to 0.
+  datagen_batchSize: 100
+  
+  datagen_checkPntDir: "checkpoints"
+  datagen_checkPntRestore: "discovered_generators"
+  datagen_custSymGen_checkPntRestore: "custom_generator_approximation"
+
+  datagen_isSkipVecFiGen: True
+  datagen_vecField_genIntegCurves: True
+  datagen_vecField_vecFieldName: "waveEqn2D_nonTrivVecFi.inversion_X"
+  datagen_vecField_integCurveEvalOrder: 0
+  # datagen_vecField_integCurveFile: "waveEqn2D_InversionX_dsXp3xp1emin1Xp36xp1emin2Xtp250x256emin3X_kanXFOrd2XSOrd3XGrS8_maxBatch500_t1e1X100_integCurve.npy"
+  # datagen_vecField_cooMapping: [0, 1, 2, 3] # Pick (x, y, t, u) out of (x, y, t, u)
+  # datagen_vecField_rngMin: [0.2, 0.2, 0.2, -0.6] # (x, y, t, u)
+  # datagen_vecField_rngMax: [0.4, 0.4, 0.3, 0.6] # (x, y, t, u)
+  # datagen_vecField_numStart: [5, 5, 5, 5]
+  # datagen_vecField_fixedValues: [0.3, 0.3, 0.250, 0.0] # (x, y, t, u)
+  # datagen_vecField_subspaces: [[0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3]]
+  # datagen_vecField_timeIntervals: [[0., 0.1], [0., 0.1], [0., 0.1], [0., 0.1], [0., 0.1], [0., 0.1]]
+  # datagen_vecField_numSteps: 100
+
+
+
+
+
+
+  # ############################################################# #
+  # Config options for shifting the domain out of training domain 
+  # to generate distorted integral curves
+  # ############################################################# #
+  datagen_vecField_integCurveFile: "waveEqn2D_InversionX_dsXp3xp1emin1Xp36xp1emin2Xtp250x256emin3X_kanXFOrd2XSOrd3XGrS8_maxBatch500_t1e1X100_integCurve.npy"
+  datagen_vecField_cooMapping: [0, 1, 2, 3]
+  datagen_vecField_rngMin: [0.2, 0.2, 0.2, -0.6]
+  datagen_vecField_rngMax: [0.4, 0.4, 0.3, 0.6]
+  datagen_vecField_numStart: [5, 5, 5, 5]
+  datagen_vecField_fixedValues: [0.3, 0.3, 0.25, 0.0]
+  datagen_vecField_subspaces: [[0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3]]
+  datagen_vecField_timeIntervals: [[0.0, 0.1], [0.0, 0.1], [0.0, 0.1], [0.0, 0.1], [0.0, 0.1], [0.0, 0.1]]
+  datagen_vecField_numSteps: 100

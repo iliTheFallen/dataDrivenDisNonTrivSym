@@ -1,0 +1,62 @@
+# ##########################################################
+# ####################### WARNING!!! #######################
+# 1-) All config option names should be unique across 
+# all different types of configurations.
+# 2-) Every file and directory are defined relative to 
+# 'mainDir' (see 'ConfigMgr' class).
+# 3-) There should be only two levels in this yaml file: 
+# -Type of the configuration-management
+#   -Config options that belongs to this config-management
+# ##########################################################
+vizConf:
+  viz_mode: "integralCurves"
+  viz_sampleDir: "datasets"
+  viz_figuresDir: "figures"
+  viz_layout: [2, 3] # [row, col]
+  viz_alpha: 0.5
+  viz_lineWidth: 3.5
+  viz_fontSize: 12.0
+  viz_colormap: "viridis"
+  
+  # ############################## #
+  # Integral curve-related options #
+  # ############################## #
+  viz_checkPntGenList: [9, 10]
+  viz_integCurve_plotDim: 2
+  viz_integCurve_hasStartingPnts: True
+  viz_integCurve_startingPntsColor: "black"
+  viz_integCurve_startingPntsSize: 5.0
+  viz_integCurve_dataset: "waveEqn2D_ep10_kanXFOrd2XSOrd3XGrS8_ntrxTau2e3xQua5e2XspdTailxTRMS1e1xTF1e2xSRM50xSW1e2Xgatexslp50xfct5_t3e2X100_integCurve.npy"
+  viz_integCurve_file: "waveEqn2D_ep10_kanXFOrd2XSOrd3XGrS8_ntrxTau2e3xQua5e2XspdTailxTRMS1e1xTF1e2xSRM50xSW1e2Xgatexslp50xfct5_t3e2X100_integCurve.pdf"
+  viz_integCurve_subspaces: [
+    [0, 1],  # (x, y)
+    [0, 2],  # (x, t)
+    [1, 2],  # (y, t)
+    [0, 3],  # (x, u)
+    [1, 3],  # (y, u)
+    [2, 3]   # (t, u)
+  ]
+  viz_integCurve_colors: [
+    "#0072B2",  # blue
+    "#D55E00",  # vermillion
+    "#009E73",  # bluish green
+    "#CC79A7",  # reddish purple
+    "#E69F00",  # orange
+    "#56B4E9"   # sky blue
+  ]
+  viz_integCurve_axisLabels: [
+    ["$x$", "$y$"],
+    ["$x$", "$t$"],
+    ["$y$", "$t$"],
+    ["$x$", "$u$"],
+    ["$y$", "$u$"],
+    ["$t$", "$u$"]
+  ]
+  viz_integCurve_titles: [
+      'Projection onto x-y plane', 
+      'Projection onto x-t plane', 
+      'Projection onto y-t plane', 
+      'Projection onto x-u plane', 
+      'Projection onto y-u plane', 
+      'Projection onto t-u plane'
+  ]
