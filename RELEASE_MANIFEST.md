@@ -1,6 +1,6 @@
 # Static release manifest
 
-Source provenance: exact copies of the current authoritative validated rev#81 development working tree, including its uncommitted validated implementation. No scientific Python behavior was changed. This provenance designation comes from the author; it is not a new scientific validation run.
+Source provenance: exact copies of the current authoritative validated version-0.1.01 development working tree, including its uncommitted validated implementation. No scientific Python behavior was changed. This provenance designation comes from the author; it is not a new scientific validation run.
 
 ## Packaging and documentation
 

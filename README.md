@@ -1,6 +1,6 @@
-# Nature Communications reproduction bundle
+# Data-driven Discovery of Intrinsic Lie point Symmetries of Differential Equation Systems
 
-This self-contained project supplies the validated rev#81 operator-theoretic workflow for discovering differential-equation symmetries and reproducing the manuscript numerical experiments. The YAML files shipped in `config/` define the Nature Communications default benchmark: the wave equation in two spatial dimensions, with manuscript-specific scientific settings. Reusable shell execution is equation-independent wherever reasonable.
+This self-contained project supplies the validated version-0.1.0 operator-theoretic workflow for discovering differential-equation symmetries and reproducing the manuscript numerical experiments. The YAML files shipped in `config/` the define default benchmark: the wave equation in two spatial dimensions, with manuscript-specific scientific settings. Reusable shell execution is equation-independent wherever reasonable.
 
 ## Layout
 
