@@ -58,9 +58,9 @@ The package requires numpy, torch, scipy, matplotlib (including mpl_toolkits), t
 
 | Component | Manuscript reference value |
 |---|---|
-| GPU/device model | TO BE FILLED BY AUTHOR |
-| CUDA architecture / compute capability | TO BE FILLED BY AUTHOR |
-| NVIDIA driver | TO BE FILLED BY AUTHOR |
+| GPU/device model | A100-SXM4-80GB |
+| CUDA architecture / compute capability | sm\_80 / 8.0 |
+| NVIDIA driver | 580.95.05 |
 
 The reference accelerator values are left for the author to fill manually. Floating-point results may vary with GPU model, CUDA architecture, runtime/toolkit, NVIDIA driver, PyTorch/CUDA implementation and numerical libraries. Differences are expected to be small, but can affect least-significant digits and small details of an optimization trajectory. Bitwise-identical results across accelerator architectures are not promised.
 
