@@ -1,6 +1,6 @@
 # Data-driven Discovery of Intrinsic Lie point Symmetries of Differential Equation Systems
 
-This self-contained project supplies the validated version-0.1.0 operator-theoretic workflow for discovering differential-equation symmetries and reproducing the manuscript numerical experiments. The YAML files shipped in `config/` the define default benchmark: the wave equation in two spatial dimensions, with manuscript-specific scientific settings. Reusable shell execution is equation-independent wherever reasonable.
+This self-contained project supplies the author-validated release version 0.1.0 operator-theoretic workflow for discovering differential-equation symmetries and reproducing the manuscript numerical experiments. The YAML files shipped in `config/` define the default benchmark: the wave equation in two spatial dimensions, with manuscript-specific scientific settings. Reusable shell execution is equation-independent wherever reasonable.
 
 ## Layout
 
@@ -10,13 +10,13 @@ This self-contained project supplies the validated version-0.1.0 operator-theore
 | config/ | Input YAML experiment definitions |
 | scripts/ | Scheduler-neutral Bash task wrappers and configuration/path helper |
 | tests/ | Curated release-confidence tests |
-| datasets/ | Generated shell, train/validation and integral-curve datasets |
+| datasets/ | Supplied validated reference shell full/train/validation inputs; curve datasets generated during execution |
 | checkpoints/ | Discovery/custom archives and Lie-bracket result tensors |
 | figures/ | Generated plots |
 | output/ | Runtime JSON configuration records and application .log files |
 | log_files/ | Wrapper-captured stdout and stderr, with .out filenames |
 
-The five artifact directories are intentionally empty at construction. No development-tree generated products are shipped here. `RELEASE_MANIFEST.md` identifies the static release contents.
+`datasets/` contains the supplied exact validated reference input datasets. The wrappers automatically create `datasets/`, `checkpoints/`, `figures/`, `output/` and `log_files/` when needed; Git does not need to track empty generated-artifact directories. Generated checkpoints, figures, runtime JSON, application logs and wrapper .out captures are not distributed with the release: reviewers generate these products themselves. `RELEASE_MANIFEST.md` lists the release contents and reference dataset checksums.
 
 ## Installation
 
@@ -26,7 +26,9 @@ Use Python 3.12 in an environment managed by you, then from this project root:
 python -m pip install .
 ```
 
-This installs the src-layout package and its direct dependencies. No dependency installation or package build was performed during bundle construction. `pyproject.toml` uses compatible constraints grounded in the observed validated software environment; it is not a full transitive environment lock. Closest environment matching uses the exact versions below.
+Clean installation with this command succeeded in a fresh Python 3.12 environment, installing the src-layout package and its declared dependencies. Package/application imports were also verified from outside the project tree. `pyproject.toml` specifies direct dependencies with compatible constraints grounded in the validated software environment; it is not a full transitive environment lock. Closest environment matching uses the exact versions below.
+
+Task wrappers intentionally prepend the repository's own `src/` tree to `PYTHONPATH`, so scientific execution uses the exact source shipped in the release while the installed environment supplies dependencies.
 
 For GPU execution, install a compatible PyTorch GPU build using the installation method appropriate for your platform, GPU and NVIDIA driver, then install this package. PyTorch's CUDA wheel/index choice is separate from the project metadata; the package does not encode a cluster-specific CUDA setup. CPU execution is supported by the existing applications (training/testing use gloo on CPU), but may take substantially longer. No environment activation or module loading is performed by the wrappers. Use the same Python executable/environment for installation and task execution.
 
@@ -60,14 +62,22 @@ The package requires numpy, torch, scipy, matplotlib (including mpl_toolkits), t
 | CUDA architecture / compute capability | TO BE FILLED BY AUTHOR |
 | NVIDIA driver | TO BE FILLED BY AUTHOR |
 
-The construction node was not used to infer manuscript hardware. Floating-point results may vary with GPU model, CUDA architecture, runtime/toolkit, NVIDIA driver, PyTorch/CUDA implementation and numerical libraries. Differences are expected to be small, but can affect least-significant digits and small details of an optimization trajectory. Bitwise-identical results across accelerator architectures are not promised.
+The reference accelerator values are left for the author to fill manually. Floating-point results may vary with GPU model, CUDA architecture, runtime/toolkit, NVIDIA driver, PyTorch/CUDA implementation and numerical libraries. Differences are expected to be small, but can affect least-significant digits and small details of an optimization trajectory. Bitwise-identical results across accelerator architectures are not promised.
 
 ## Lightweight tests
 
 From the project root, in the installed Python 3.12 environment:
 
 ```bash
-PYTHONPATH="$PWD/src:$PWD/tests${PYTHONPATH:+:$PYTHONPATH}"   python -B -m unittest discover -s tests -p 'test_*.py'
+PYTHONPATH="$PWD/src:$PWD/tests${PYTHONPATH:+:$PYTHONPATH}" \
+  python -B -m unittest discover -s tests -p 'test_*.py'
+```
+
+The documented command was run successfully in the clean Python 3.12 environment:
+
+```text
+Ran 57 tests
+OK (skipped=1)
 ```
 
 The tests use small fixtures for sequential checkpoints, generator selection, RSP, row-chunk configuration and scalar diagnostics. They do not run the manuscript training or consume manuscript datasets. The RSP memory suite includes a small CUDA check when CUDA is available. Including `tests/` on PYTHONPATH supports shared fixtures imported as top-level test modules. Passing these tests establishes software confidence, not scientific validation of a new experiment.
@@ -93,7 +103,9 @@ The wrappers cd to the root, set an absolute src PYTHONPATH, create artifact dir
 bash scripts/run_all.sh
 ```
 
-This runs the sixteen individual wrappers in manuscript order; it does not duplicate their Python invocation logic. Tasks are computationally substantial; run them only in an environment with resources appropriate for the experiment. Construction validation did not run this pipeline.
+This runs the sixteen individual wrappers in manuscript order; it does not duplicate their Python invocation logic. All sixteen default workflow tasks were successfully validated task-by-task in dependency order using a fresh stochastic equation-shell dataset. RSP stabilized at eleven generators, discovery recovered eleven and exhausted cleanly at generator twelve, and custom fitting, all curve/figure tasks and Lie-bracket closure succeeded. This validates the method/software workflow, without promising bitwise-identical reference values.
+
+For Route A, `run_all.sh` is straightforward with the supplied reference inputs. For Route B, first proceed task-by-task through discovery and inspect speed-tail ratios before recovered curve generation, as described below. Tasks are computationally substantial; run them only in an environment with resources appropriate for the experiment.
 
 | Task wrapper | Default YAML |
 |---|---|
@@ -149,11 +161,35 @@ The equation-shell dataset is produced by the validated generic random shell-sam
 
 ### Route A: exact validated input datasets
 
-For the closest numerical reproduction of reported manuscript results, use the validated full/train/validation datasets supplied with the final archival release. The author may add them after this construction stage. When the complete configured set is present, the first wrapper detects it, skips shell regeneration, and the pipeline uses those exact inputs. This construction-stage project currently contains no reference data. Even with exact inputs, floating-point/environment differences can affect output as described above.
+This release includes the exact validated equation-shell full/train/validation datasets used for the reported numerical experiments under `datasets/`; their filenames, byte sizes and SHA-256 checksums are listed in `RELEASE_MANIFEST.md`. These inputs provide the closest numerical reproduction of the reported experiment.
+
+`run_01_generate_eqn_shell.sh` checks the complete configured set. When all expected files exist as regular files, Task 1 skips regeneration and downstream tasks use those exact inputs. A partial set causes a failure rather than mixing reference and freshly generated data. The shipped three recovered-generator regime assignments are the manuscript/reference-run grouping. Even with exact inputs, least-significant numerical differences may occur across hardware/CUDA/PyTorch environments.
 
 ### Route B: complete fresh-data regeneration
 
-Start with empty datasets/, checkpoints/, figures/, output/ and log_files/, then run `bash scripts/run_all.sh`. This reproduces the complete sampling, discovery, approximation, curve-generation, visualization and closure workflow with a new random shell sample; it need not reproduce manuscript values bitwise. The author may separately add selected reference products later; they are not prerequisites for this route.
+To reproduce the method with fresh data, intentionally move/remove the complete reference dataset set and prepare a fresh workspace without previous generated products. Execute tasks individually through sequential discovery:
+
+```bash
+bash scripts/run_01_generate_eqn_shell.sh
+bash scripts/run_02_sequential_discovery.sh
+```
+
+Fresh stochastic sampling need not reproduce the exact learned numerical basis, basis ordering or diagnostic values of the reference run. **After discovery, inspect the resulting speed-tail ratios before generating recovered integral curves (Tasks 4–6) and their figures (Tasks 11–13).** The speed-tail transition and appropriate generator grouping can differ with newly sampled data.
+
+If assignments need adjustment for that fresh run, update them consistently in BOTH the curve-generation and matching visualization configurations:
+
+```text
+config/datagen_disGens_regime1.yaml
+config/datagen_disGens_regime2.yaml
+config/datagen_disGens_regime3.yaml
+config/viz_integ2D_disGens_regime1.yaml
+config/viz_integ2D_disGens_regime2.yaml
+config/viz_integ2D_disGens_regime3.yaml
+```
+
+The YAML values shipped in this release remain the authoritative reference grouping; no temporary fresh-data grouping is prescribed here. Continue the current run with the remaining individual wrappers in dependency order after verifying the regimes. Prefer this inspection step over blindly invoking `run_all.sh` from the start with new samples. `run_all.sh` is appropriate for a complete run once the assignments have been verified, especially Route A; it does not bypass collision protections or resume over existing products. Prepare any intentional complete rerun as described above.
+
+This route reproduces the validated sampling, discovery, approximation, curve-generation, visualization and closure method. Stochastic differences from the reference run are expected and are not a reproduction failure or a claim of bitwise reproducibility.
 
 ## Adapting the workflow to a different DE system
 

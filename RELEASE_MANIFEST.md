@@ -1,17 +1,17 @@
 # Static release manifest
 
-Source provenance: exact copies of the current authoritative validated version-0.1.01 development working tree, including its uncommitted validated implementation. No scientific Python behavior was changed. This provenance designation comes from the author; it is not a new scientific validation run.
+Release/package version 0.1.0. The release source is the author-validated implementation used for the manuscript numerical workflow. Release packaging and documentation changes did not alter scientific Python behavior.
 
 ## Packaging and documentation
 
-- pyproject.toml: new setuptools/PEP 621 src-layout metadata based on source imports and inspected validated-container software, not the development pyproject.
+- pyproject.toml: setuptools/PEP 621 src-layout metadata and direct dependency constraints grounded in the validated software environment; clean installation has been validated.
 - README.md: reviewer installation/execution, software environment, two reproduction routes, directory/log semantics, scheduler-neutral use and different-DE guidance.
 - RELEASE_MANIFEST.md: this static inventory.
-- LICENSE: not included because no authoritative LICENSE file exists in the development project root. No license text was fabricated.
+- LICENSE: no LICENSE file is included in this release; no license text was fabricated.
 
 ## Source package
 
-All 72 authoritative Python files under src/disNonTriSym/ are retained byte-for-byte, including package initializers, config/, data/ and data/gen/, eqn/, model/ and model/torch_kan/, scripts/, trainTest/ and utils/. SymOptimKANDict -> SymmetryOptimizer remains intact, and symmetry_optimizer.py and its legacy/reference documentation are retained. No legacy standalone route is exposed by the wrappers.
+The 72 release Python files under src/disNonTriSym/ retain the author-validated implementation, including package initializers, config/, data/ and data/gen/, eqn/, model/ and model/torch_kan/, scripts/, trainTest/ and utils/. SymOptimKANDict -> SymmetryOptimizer remains intact, and symmetry_optimizer.py and its legacy/reference documentation are retained. No legacy standalone route is exposed by the wrappers.
 
 ## Sixteen default YAML configurations
 
@@ -32,7 +32,7 @@ All 72 authoritative Python files under src/disNonTriSym/ are retained byte-for-
 - config/datagen_custSymGen_far.yaml
 - config/viz_custSymGen2D_far.yaml
 
-The defaults define the manuscript 2D wave benchmark. Differences from their authoritative bases are limited to requested task variants, release paths/canonical checkpoint consumers, and correction of demonstrably stale style comments (active styles preserved).
+The defaults define the manuscript 2D wave benchmark, including the reference-run recovered-generator regime assignments. Release paths use canonical checkpoint consumers; validated scientific settings and active plotting styles are preserved.
 
 ## Sixteen task wrappers
 
@@ -70,14 +70,39 @@ The defaults define the manuscript 2D wave benchmark. Differences from their aut
 - tests/test_row_chunk_config.py
 - tests/test_scalar_step_diagnostics.py
 
-## Empty artifact directories
+## Reference input datasets
 
-- datasets/
-- checkpoints/
-- figures/
-- output/
-- log_files/
+The following included files are the exact validated equation-shell full/train/validation inputs used for the reported numerical experiments. Their paths follow `config/datagen_eqnShell.yaml` and the existing generation split-naming semantics. The complete set allows Task 1 to skip regeneration; a partial set causes a failure.
 
-These directories are intentionally NOT populated during construction. Reproduction runs populate them, and/or the author later adds selected validated reference inputs. No existing development datasets, models, plots, logs or runtime records were inspected, copied or processed for this construction. No checksums for absent artifacts are claimed.
+| Path | Bytes | SHA-256 |
+|---|---:|---|
+| `datasets/waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1.npy` | 24237704 | `14ebf7af03abdc2d42d30bb954a450b609bd294192c6d5dc0b3d9c94c74d14ad` |
+| `datasets/waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_train.npy` | 19390232 | `07983349585eee9b66aef64fbf53a274c486d9c842c7a895230e9d83c5f6db84` |
+| `datasets/waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_valid.npy` | 4847600 | `83aa49b7ef4a3243d27fb5bb12df61212620b5f60f0a0d1e828ed6d6cbb07cd9` |
 
-Excluded: caches/bytecode, notebook checkpoints/notebooks, macOS debris, personal cluster/container scripts, Git metadata, development audit/preflight/design reports, secondary/matlab work, stale archives and dist products, all historical scientific outputs. No wheel/sdist was built; no scientific task or notebook was run.
+## Generated artifacts
+
+These products are generated on demand and are not included in the release distribution:
+
+| Directory | Generated contents |
+|---|---|
+| checkpoints/ | Sequential-discovery and custom-generator archives; Lie-bracket result tensors |
+| figures/ | Recovered-generator and analytical/approximated comparison figures |
+| output/ | Runtime-resolved JSON configuration records and application .log files |
+| log_files/ | Wrapper-captured standard output/error, using .out filenames |
+
+The wrappers create these directories automatically when needed, so Git need not track them when empty. Integral-curve datasets and any intentionally regenerated shell inputs are produced under datasets/. Locally generated validation products are distinct from the distributed reference inputs; reviewers generate checkpoints, figures and runtime records themselves.
+
+## Release validation
+
+- Clean Python 3.12 installation with `python -m pip install .` succeeded, installing the package and declared dependencies.
+- Package/application imports succeeded from outside the project tree.
+- Curated release-confidence suite: 57 tests run, 1 skipped, overall OK.
+- All sixteen individual default workflow tasks completed successfully in dependency order using a fresh stochastic equation-shell dataset.
+- The fresh-data run validated the methodology/software workflow. Numerical values differed from the reference run as expected from new sampling; bitwise-identical numerical results are not claimed.
+
+For fresh regeneration, README.md documents inspection of discovered speed-tail ratios before recovered-curve/visualization tasks and coordinated regime assignment changes when necessary. Shipped defaults preserve the reference grouping.
+
+## Exclusions
+
+The release distribution excludes caches and bytecode, notebook checkpoints/notebooks, macOS debris, personal cluster/SLURM/container launch scripts, Git metadata, development audit/preflight/design reports, secondary/matlab work, stale archives/dist/build products, and historical/generated checkpoints, figures, runtime JSON/application logs and .out captures. The supplied reference input datasets are included. Existing local generated products are not part of this static release inventory.

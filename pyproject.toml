@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "disNonTriSym"
 version = "0.1.0"
-description = "Nature Communications reproduction of operator-theoretic DE symmetry discovery"
+description = "Reproducible implementation of data-driven intrinsic Lie point symmetry discovery"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
