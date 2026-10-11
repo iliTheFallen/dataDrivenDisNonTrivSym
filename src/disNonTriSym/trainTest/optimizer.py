@@ -621,7 +621,6 @@ class Optimizer(ABC):
         Optional: normalize scales so the *max* over all updated objectives is 1.0
         (global normalization is fine since you're updating essentially all objectives;
          if you prefer absolute scales, just disable `doGlobalNormalize`.)
-         @notes Updated by ChatGPT
         """
         # ---------------- bookkeeping (unchanged semantics) ----------------
         if self._bookKeeping:

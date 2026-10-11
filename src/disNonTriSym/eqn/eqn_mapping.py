@@ -2,7 +2,7 @@
 @file eqn_mapping.py
 @brief Add all equations here to be constructed w.r.t. specified configuration options.
 
-@author Ilker GURCAN
+@author -
 @date 2024-06-28
 @version 0.0.1
 @license MIT License

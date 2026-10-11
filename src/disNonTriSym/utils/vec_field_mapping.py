@@ -2,7 +2,7 @@
 @file eqn_mapping.py
 @brief Add all canonical symmetry generators here to be constructed.
 
-@author Ilker GURCAN
+@author -
 @date 2024-06-28
 @version 0.0.1
 @license MIT License

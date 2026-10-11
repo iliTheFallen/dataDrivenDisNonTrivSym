@@ -2,7 +2,7 @@
 @file data_conf.py
 @brief Config options that belong to the data management package
 
-@author Ilker GURCAN
+@author -
 @date 2024-06-28
 @version 0.0.1
 @license MIT License

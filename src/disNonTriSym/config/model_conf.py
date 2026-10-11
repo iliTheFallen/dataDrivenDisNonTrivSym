@@ -2,7 +2,7 @@
 @file model_conf.py
 @brief Config options that belong to the model management package
 
-@author Ilker GURCAN
+@author -
 @date 2024-06-28
 @version 0.0.1
 @license MIT License

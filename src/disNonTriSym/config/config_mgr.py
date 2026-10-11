@@ -6,7 +6,7 @@ This module provides classes and methods for handling configuration options base
 on `composition pattern`. It includes a main `ConfigMgr` class that aggregates 
 configuration settings from sub-config classes, that are `dataclass` type.
 
-@author Ilker GURCAN
+@author -
 @date 2024-06-28
 @version 0.0.1
 @license MIT License

@@ -120,7 +120,6 @@ BlckNormMode = Literal["on", "off", "mix"]
 
 class BlockNormEMA(object):
     """
-    @author ChatGPT
     Tracks EMA of RMS scale per block, for on-shell and off-shell streams,
     and returns a block-normalized magnitude usable as a denominator
     or a diagnostic.
