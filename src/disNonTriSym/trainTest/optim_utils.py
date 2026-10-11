@@ -131,7 +131,6 @@ def getGradNorm(parameters, normOrder=2, isIncludeBias=False):
 
 def perturbParams(parameters, grads=None, scaleFactor: float=1e-2, threshold=1e-4):
     """
-    @author ChatGPT
     Applies perturbations proportional to the gradient norm, ensuring directionality is preserved.
     """
     if not isinstance(parameters, list):
@@ -1279,7 +1278,6 @@ class ParetoTracker(object):
 # ######################################################################
 class AugmentedLagrangian(object):
     """
-    @author ChatGPT
     Converts specified constraint to 'Augmented Lagrangian' terms. It also controls the 
     updating procedure of 'Lagrange multipliers' and 'slack variables'.
     """
