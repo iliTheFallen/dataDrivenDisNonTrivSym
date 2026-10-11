@@ -62,7 +62,7 @@ The package requires numpy, torch, scipy, matplotlib (including mpl_toolkits), t
 | CUDA architecture / compute capability | sm\_80 / 8.0 |
 | NVIDIA driver | 580.95.05 |
 
-The reference accelerator values are left for the author to fill manually. Floating-point results may vary with GPU model, CUDA architecture, runtime/toolkit, NVIDIA driver, PyTorch/CUDA implementation and numerical libraries. Differences are expected to be small, but can affect least-significant digits and small details of an optimization trajectory. Bitwise-identical results across accelerator architectures are not promised.
+The reference accelerator values above correspond to the manuscript reference run. Floating-point results may vary with GPU model, CUDA architecture, runtime/toolkit, NVIDIA driver, PyTorch/CUDA implementation and numerical libraries. Differences are expected to be small, but can affect least-significant digits and small details of an optimization trajectory. Bitwise-identical results across accelerator architectures are not promised.
 
 ## Lightweight tests
 
