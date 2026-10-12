@@ -1,0 +1,290 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Code Ocean entry point for the disNonTriSym reproducibility capsule.
+#
+# Default:
+#   ./run
+#   ./run all
+#   ./run 17
+#       Run the complete validated workflow through scripts/run_all.sh.
+#
+# Targeted reproduction:
+#   ./run N
+#       Reproduce task N (1 <= N <= 16) from a clean staged project,
+#       automatically running only the prerequisite release tasks needed by N.
+#
+# The validated release under /code is never modified.  Reference input data
+# are copied from /data into a fresh project-local datasets/ directory under
+# /scratch, the unchanged release wrappers run there, and persistent artifacts
+# are copied to /results.
+
+CODE_DIR="${CODE_DIR:-/code}"
+DATA_DIR="${DATA_DIR:-/data}"
+SCRATCH_DIR="${SCRATCH_DIR:-/scratch}"
+RESULTS_DIR="${RESULTS_DIR:-/results}"
+
+usage() {
+    cat >&2 <<'EOF'
+Usage:
+  ./run
+  ./run all
+  ./run 17
+  ./run TASK_NUMBER
+
+TASK_NUMBER may be 1 through 16.  A targeted run automatically executes the
+prerequisite release tasks required to reproduce that target from a clean
+Code Ocean state.  Task 17 is an alias for the complete workflow.
+EOF
+}
+
+die() {
+    printf 'ERROR: %s\n' "$*" >&2
+    exit 2
+}
+
+[[ $# -le 1 ]] || {
+    usage
+    exit 2
+}
+
+requested="${1:-all}"
+
+case "$requested" in
+    all|17)
+        target="all"
+        result_label="all"
+        ;;
+    1|01)  target="1";  result_label="task_01" ;;
+    2|02)  target="2";  result_label="task_02" ;;
+    3|03)  target="3";  result_label="task_03" ;;
+    4|04)  target="4";  result_label="task_04" ;;
+    5|05)  target="5";  result_label="task_05" ;;
+    6|06)  target="6";  result_label="task_06" ;;
+    7|07)  target="7";  result_label="task_07" ;;
+    8|08)  target="8";  result_label="task_08" ;;
+    9|09)  target="9";  result_label="task_09" ;;
+    10)    target="10"; result_label="task_10" ;;
+    11)    target="11"; result_label="task_11" ;;
+    12)    target="12"; result_label="task_12" ;;
+    13)    target="13"; result_label="task_13" ;;
+    14)    target="14"; result_label="task_14" ;;
+    15)    target="15"; result_label="task_15" ;;
+    16)    target="16"; result_label="task_16" ;;
+    *)
+        usage
+        exit 2
+        ;;
+esac
+
+[[ -d "$CODE_DIR" ]] || die "Code directory does not exist: $CODE_DIR"
+[[ -d "$DATA_DIR" ]] || die "Data directory does not exist: $DATA_DIR"
+[[ -d "$SCRATCH_DIR" ]] || die "Scratch directory does not exist: $SCRATCH_DIR"
+mkdir -p "$RESULTS_DIR"
+
+for required in \
+    "$CODE_DIR/config" \
+    "$CODE_DIR/scripts" \
+    "$CODE_DIR/src" \
+    "$CODE_DIR/pyproject.toml" \
+    "$CODE_DIR/README.md" \
+    "$CODE_DIR/RELEASE_MANIFEST.md"
+do
+    [[ -e "$required" ]] || die "Required release item is missing: $required"
+done
+
+result_run_dir="$RESULTS_DIR/$result_label"
+[[ ! -e "$result_run_dir" ]] \
+    || die "Result directory already exists; refusing to merge runs: $result_run_dir"
+mkdir -p "$result_run_dir"
+
+work_root="$(mktemp -d "$SCRATCH_DIR/disNonTriSym_codeOcean.XXXXXX")"
+
+printf 'Code Ocean target      : %s\n' "$target"
+printf 'Release source         : %s\n' "$CODE_DIR"
+printf 'Reference data         : %s\n' "$DATA_DIR"
+printf 'Temporary project root : %s\n' "$work_root"
+printf 'Persistent results     : %s\n' "$result_run_dir"
+
+# Copy the immutable release contents into a fresh writable project tree.
+cp -a "$CODE_DIR/." "$work_root/"
+
+# /data is authoritative for Code Ocean input data.  Any datasets/ directory
+# copied from /code is discarded only in the temporary staging tree.
+rm -rf "$work_root/datasets"
+mkdir -p "$work_root/datasets"
+
+# Code Ocean data assets may be nested.  Stage every supplied .npy input by
+# basename and reject ambiguous duplicate basenames.
+data_count=0
+while IFS= read -r -d '' src; do
+    base="$(basename "$src")"
+    dst="$work_root/datasets/$base"
+    [[ ! -e "$dst" ]] \
+        || die "Duplicate input-data basename encountered under $DATA_DIR: $base"
+    cp -p "$src" "$dst"
+    data_count=$((data_count + 1))
+done < <(find "$DATA_DIR" -type f -name '*.npy' -print0)
+
+(( data_count > 0 )) \
+    || die "No .npy reference inputs were found under $DATA_DIR"
+
+printf 'Staged reference files : %d\n' "$data_count"
+
+# Release wrappers create these themselves, but creating them here gives the
+# result publisher a stable set of locations even if a later task fails.
+mkdir -p "$work_root"/{checkpoints,figures,output,log_files}
+
+executed_tasks=()
+
+run_release_task() {
+    local number="$1" script="$2"
+    printf '\n===== Release task %s: %s =====\n' "$number" "$script"
+    executed_tasks+=("$number:$script")
+    bash "$work_root/scripts/$script"
+}
+
+run_target() {
+    case "$target" in
+        all)
+            printf '\n===== Complete release workflow =====\n'
+            executed_tasks+=("all:run_all.sh")
+            bash "$work_root/scripts/run_all.sh"
+            ;;
+        1)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            ;;
+        2)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            ;;
+        3)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 3 "run_03_fit_custGen.sh"
+            ;;
+        4)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 4 "run_04_discovered_curves_regime1.sh"
+            ;;
+        5)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 5 "run_05_discovered_curves_regime2.sh"
+            ;;
+        6)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 6 "run_06_discovered_curves_regime3.sh"
+            ;;
+        7)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 7 "run_07_known_curves_near.sh"
+            ;;
+        8)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 8 "run_08_known_curves_far.sh"
+            ;;
+        9)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 3 "run_03_fit_custGen.sh"
+            run_release_task 9 "run_09_approx_curves_near.sh"
+            ;;
+        10)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 3 "run_03_fit_custGen.sh"
+            run_release_task 10 "run_10_approx_curves_far.sh"
+            ;;
+        11)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 4 "run_04_discovered_curves_regime1.sh"
+            run_release_task 11 "run_11_plot_discovered_regime1.sh"
+            ;;
+        12)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 5 "run_05_discovered_curves_regime2.sh"
+            run_release_task 12 "run_12_plot_discovered_regime2.sh"
+            ;;
+        13)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 6 "run_06_discovered_curves_regime3.sh"
+            run_release_task 13 "run_13_plot_discovered_regime3.sh"
+            ;;
+        14)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 3 "run_03_fit_custGen.sh"
+            run_release_task 7 "run_07_known_curves_near.sh"
+            run_release_task 9 "run_09_approx_curves_near.sh"
+            run_release_task 14 "run_14_plot_customGen_near.sh"
+            ;;
+        15)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 3 "run_03_fit_custGen.sh"
+            run_release_task 8 "run_08_known_curves_far.sh"
+            run_release_task 10 "run_10_approx_curves_far.sh"
+            run_release_task 15 "run_15_plot_customGen_far.sh"
+            ;;
+        16)
+            run_release_task 1 "run_01_generate_eqn_shell.sh"
+            run_release_task 2 "run_02_sequential_discovery.sh"
+            run_release_task 16 "run_16_lie_bracket_closure.sh"
+            ;;
+        *)
+            die "Internal error: unsupported normalized target $target"
+            ;;
+    esac
+}
+
+publish_results() {
+    local status="$1"
+    local name
+
+    # Copy whatever exists, including partial products from a failed run.
+    for name in datasets checkpoints figures output log_files; do
+        if [[ -d "$work_root/$name" ]]; then
+            mkdir -p "$result_run_dir/$name"
+            cp -a "$work_root/$name/." "$result_run_dir/$name/"
+        fi
+    done
+
+    {
+        printf 'requested_target=%s\n' "$target"
+        printf 'exit_status=%s\n' "$status"
+        printf 'staged_reference_files=%s\n' "$data_count"
+        printf 'temporary_project_root=%s\n' "$work_root"
+        printf 'executed='
+        local sep=""
+        local item
+        for item in "${executed_tasks[@]}"; do
+            printf '%s%s' "$sep" "$item"
+            sep=","
+        done
+        printf '\n'
+    } > "$result_run_dir/code_ocean_run.txt"
+}
+
+on_exit() {
+    local status="$?"
+    trap - EXIT
+    set +e
+    publish_results "$status"
+    printf '\nPersistent artifacts copied to: %s\n' "$result_run_dir"
+    if (( status != 0 )); then
+        printf 'Code Ocean workflow failed with status %d; partial artifacts were preserved.\n' "$status" >&2
+    fi
+    exit "$status"
+}
+
+trap on_exit EXIT
+
+run_target
+
+printf '\nCode Ocean workflow completed successfully.\n'

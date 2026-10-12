@@ -155,6 +155,16 @@ Scripts contain no scheduler directives, account/partition choices, module loads
 
 Training/fitting/testing wrappers preserve `CUBLAS_WORKSPACE_CONFIG=:4096:8`; visualization sets `MPLBACKEND=Agg`. Existing single-process default distributed settings and per-task localhost ports remain in YAML. Avoid running tasks with colliding ports simultaneously.
 
+### Code Ocean capsule execution
+
+The Code Ocean capsule preserves the validated release source and configuration without modifying the scientific Python code, YAML files, or task wrappers. In the capsule, the release source, configuration, scripts, tests and documentation are stored under `/code`, while the three validated reference input datasets are supplied through Code Ocean's `/data` area.
+
+The existing task wrappers were validated with a project-local layout in which reference inputs are available under `datasets/` and generated products are written under `checkpoints/`, `figures/`, `output/` and `log_files/`. To preserve that exact execution model, the capsule-level run driver creates a temporary working copy under `/scratch`, copies the release files from `/code`, places the reference inputs from `/data` into the working copy's `datasets/` directory, and then invokes the unchanged release workflow from that temporary project root.
+
+Generated products that should persist after the Code Ocean run are copied from the temporary working tree into `/results`. The `/scratch` staging area is therefore only a platform-specific execution workspace; it does not define a second scientific workflow and does not alter the behavior of the supplied task wrappers or configurations.
+
+Outside Code Ocean, use the task wrappers and `run_all.sh` exactly as documented elsewhere in this README. Inside the Code Ocean capsule, use the capsule-level run entry point so that input staging and persistent-result collection are handled automatically.
+
 ## Reproducibility and reference data
 
 The equation-shell dataset is produced by the validated generic random shell-sampling procedure. The RNG state used to generate the exact manuscript shell dataset was not preserved. Fresh regeneration follows the same validated procedure but is NOT expected to reproduce identical samples bit-for-bit. The earlier generation task is not seeded by the later training task's configured seed. Stochastic fresh sampling is part of methodological reproduction, not an error or failure.
