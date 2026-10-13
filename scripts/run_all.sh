@@ -3,7 +3,7 @@ set -euo pipefail
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$PROJECT_ROOT"
 if (( $# != 0 )); then
-    printf 'Usage: bash scripts/run_all.sh (Nature Communications defaults)\n' >&2
+    printf 'Usage: bash scripts/run_all.sh\n' >&2
     exit 2
 fi
 mkdir -p "$PROJECT_ROOT"/{datasets,checkpoints,figures,output,log_files}

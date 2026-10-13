@@ -55,6 +55,7 @@ The defaults define the manuscript 2D wave benchmark, including the reference-ru
 
 ## Orchestration and helpers
 
+- `run`: Code Ocean platform adapter. It verifies the exact three archived reference inputs supplied through `/data`, reconstructs the validated project-local layout in a fresh `/scratch` working tree, dispatches either the complete workflow or a selected target together with its prerequisites, and copies persistent products to `/results`.
 - scripts/run_all.sh: invokes all sixteen defaults in manuscript order.
 - scripts/common.sh: root resolution support, optional config arguments, application invocation/environment and stdout/stderr capture.
 - scripts/config_query.py: uses ConfigMgr, checks configuration-driven paths/collisions, snapshots directories, validates saved checkpoint structure, and normalizes a newly completed archive by rename only.
@@ -80,6 +81,8 @@ The following included files are the exact validated equation-shell full/train/v
 | `datasets/waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_train.npy` | 19390232 | `07983349585eee9b66aef64fbf53a274c486d9c842c7a895230e9d83c5f6db84` |
 | `datasets/waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_valid.npy` | 4847600 | `83aa49b7ef4a3243d27fb5bb12df61212620b5f60f0a0d1e828ed6d6cbb07cd9` |
 
+In the standalone release these files occupy `datasets/` exactly as listed above. In the Code Ocean capsule, the same three files are supplied through `/data`; the top-level `run` adapter verifies their recorded SHA-256 hashes and stages them into the temporary project's `datasets/` directory before invoking the unchanged release wrappers.
+
 ## Generated artifacts
 
 These products are generated on demand and are not included in the release distribution:
@@ -92,6 +95,8 @@ These products are generated on demand and are not included in the release distr
 | log_files/ | Wrapper-captured standard output/error, using .out filenames |
 
 The wrappers create these directories automatically when needed, so Git need not track them when empty. Integral-curve datasets and any intentionally regenerated shell inputs are produced under datasets/. Locally generated validation products are distinct from the distributed reference inputs; reviewers generate checkpoints, figures and runtime records themselves.
+
+Within Code Ocean, `run` copies these generated categories from the temporary working tree to `/results/all/` for the complete workflow or `/results/task_XX/` for a targeted reproduction. Separate `run` invocations use independent staged projects and do not implicitly resume one another.
 
 ## Release validation
 

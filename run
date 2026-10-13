@@ -11,13 +11,13 @@ set -euo pipefail
 #
 # Targeted reproduction:
 #   ./run N
-#       Reproduce task N (1 <= N <= 16) from a clean staged project,
+#       Reproduce task N (1 <= N <= 16) from a fresh staged project,
 #       automatically running only the prerequisite release tasks needed by N.
 #
-# The validated release under /code is never modified.  Reference input data
-# are copied from /data into a fresh project-local datasets/ directory under
-# /scratch, the unchanged release wrappers run there, and persistent artifacts
-# are copied to /results.
+# The validated release under /code is never modified. The three validated
+# reference input datasets are copied from /data into a fresh project-local
+# datasets/ directory under /scratch. The unchanged release wrappers run there,
+# and persistent artifacts are copied to /results.
 
 CODE_DIR="${CODE_DIR:-/code}"
 DATA_DIR="${DATA_DIR:-/data}"
@@ -32,15 +32,30 @@ Usage:
   ./run 17
   ./run TASK_NUMBER
 
-TASK_NUMBER may be 1 through 16.  A targeted run automatically executes the
-prerequisite release tasks required to reproduce that target from a clean
-Code Ocean state.  Task 17 is an alias for the complete workflow.
+TASK_NUMBER may be 1 through 16. A targeted run automatically executes the
+prerequisite release tasks required to reproduce that target from a fresh
+Code Ocean state. Task 17 is an alias for the complete workflow.
+
+Each invocation creates a new temporary project under /scratch. Targeted
+invocations are independent reproductions; they do not continue from a
+previous ./run invocation.
 EOF
 }
 
 die() {
     printf 'ERROR: %s\n' "$*" >&2
     exit 2
+}
+
+sha256_file() {
+    local path="$1"
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$path" | awk '{print $1}'
+    elif command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$path" | awk '{print $1}'
+    else
+        die "Neither sha256sum nor shasum is available for reference-data verification."
+    fi
 }
 
 [[ $# -le 1 ]] || {
@@ -94,11 +109,21 @@ do
 done
 
 result_run_dir="$RESULTS_DIR/$result_label"
-[[ ! -e "$result_run_dir" ]] \
-    || die "Result directory already exists; refusing to merge runs: $result_run_dir"
-mkdir -p "$result_run_dir"
+if ! mkdir "$result_run_dir"; then
+    die "Result directory already exists or cannot be reserved; refusing to merge runs: $result_run_dir"
+fi
 
-work_root="$(mktemp -d "$SCRATCH_DIR/disNonTriSym_codeOcean.XXXXXX")"
+# Keep the staged root period-free because the unchanged recovered-plot
+# implementation requires the full resolved figure path to contain only the
+# final filename-extension period.
+work_root="$(mktemp -d "$SCRATCH_DIR/disNonTriSym_codeOcean_XXXXXX")"
+
+case "$target" in
+    all|11|12|13)
+        [[ "$work_root" != *.* ]] \
+            || die "Recovered plotting requires a period-free staged project path: $work_root"
+        ;;
+esac
 
 printf 'Code Ocean target      : %s\n' "$target"
 printf 'Release source         : %s\n' "$CODE_DIR"
@@ -109,27 +134,45 @@ printf 'Persistent results     : %s\n' "$result_run_dir"
 # Copy the immutable release contents into a fresh writable project tree.
 cp -a "$CODE_DIR/." "$work_root/"
 
-# /data is authoritative for Code Ocean input data.  Any datasets/ directory
-# copied from /code is discarded only in the temporary staging tree.
+# /data is authoritative for Code Ocean reference input data. Any datasets/
+# directory copied from /code is discarded only in the temporary staged copy.
 rm -rf "$work_root/datasets"
 mkdir -p "$work_root/datasets"
 
-# Code Ocean data assets may be nested.  Stage every supplied .npy input by
-# basename and reject ambiguous duplicate basenames.
+# Exact Route-A reference inputs recorded in RELEASE_MANIFEST.md.
+reference_names=(
+    "waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1.npy"
+    "waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_train.npy"
+    "waveEqn2D_rndFiberCOO_dom_p3xp1emin1Xp36xp1emin2Xt250x256emin3_eps1e2xran_fs1Xbs8k_c1_valid.npy"
+)
+reference_hashes=(
+    "14ebf7af03abdc2d42d30bb954a450b609bd294192c6d5dc0b3d9c94c74d14ad"
+    "07983349585eee9b66aef64fbf53a274c486d9c842c7a895230e9d83c5f6db84"
+    "83aa49b7ef4a3243d27fb5bb12df61212620b5f60f0a0d1e828ed6d6cbb07cd9"
+)
+
 data_count=0
-while IFS= read -r -d '' src; do
-    base="$(basename "$src")"
-    dst="$work_root/datasets/$base"
-    [[ ! -e "$dst" ]] \
-        || die "Duplicate input-data basename encountered under $DATA_DIR: $base"
-    cp -p "$src" "$dst"
+for i in "${!reference_names[@]}"; do
+    name="${reference_names[$i]}"
+    expected_hash="${reference_hashes[$i]}"
+
+    matches=()
+    while IFS= read -r -d '' candidate; do
+        matches+=("$candidate")
+    done < <(find "$DATA_DIR" -type f -name "$name" -print0)
+
+    (( ${#matches[@]} == 1 )) \
+        || die "Expected exactly one reference input named '$name' under $DATA_DIR; found ${#matches[@]}."
+
+    actual_hash="$(sha256_file "${matches[0]}")"
+    [[ "$actual_hash" == "$expected_hash" ]] \
+        || die "SHA-256 mismatch for reference input '$name'. Expected $expected_hash, got $actual_hash."
+
+    cp -p "${matches[0]}" "$work_root/datasets/$name"
     data_count=$((data_count + 1))
-done < <(find "$DATA_DIR" -type f -name '*.npy' -print0)
+done
 
-(( data_count > 0 )) \
-    || die "No .npy reference inputs were found under $DATA_DIR"
-
-printf 'Staged reference files : %d\n' "$data_count"
+printf 'Verified reference files: %d\n' "$data_count"
 
 # Release wrappers create these themselves, but creating them here gives the
 # result publisher a stable set of locations even if a later task fails.
@@ -244,20 +287,30 @@ run_target() {
 }
 
 publish_results() {
-    local status="$1"
+    local workflow_status="$1"
+    local publish_status=0
     local name
 
     # Copy whatever exists, including partial products from a failed run.
     for name in datasets checkpoints figures output log_files; do
         if [[ -d "$work_root/$name" ]]; then
-            mkdir -p "$result_run_dir/$name"
-            cp -a "$work_root/$name/." "$result_run_dir/$name/"
+            if ! mkdir -p "$result_run_dir/$name"; then
+                printf 'ERROR: could not create result directory: %s\n' \
+                    "$result_run_dir/$name" >&2
+                publish_status=70
+                continue
+            fi
+            if ! cp -a "$work_root/$name/." "$result_run_dir/$name/"; then
+                printf 'ERROR: could not publish %s to %s\n' \
+                    "$name" "$result_run_dir/$name" >&2
+                publish_status=70
+            fi
         fi
     done
 
-    {
+    if {
         printf 'requested_target=%s\n' "$target"
-        printf 'exit_status=%s\n' "$status"
+        printf 'workflow_exit_status=%s\n' "$workflow_status"
         printf 'staged_reference_files=%s\n' "$data_count"
         printf 'temporary_project_root=%s\n' "$work_root"
         printf 'executed='
@@ -268,23 +321,63 @@ publish_results() {
             sep=","
         done
         printf '\n'
-    } > "$result_run_dir/code_ocean_run.txt"
+    } > "$result_run_dir/code_ocean_run.txt"; then
+        :
+    else
+        printf 'ERROR: could not write Code Ocean run summary: %s\n' \
+            "$result_run_dir/code_ocean_run.txt" >&2
+        publish_status=70
+    fi
+
+    return "$publish_status"
 }
 
 on_exit() {
-    local status="$?"
+    local workflow_status="$?"
+    local publish_status=0
+    local final_status
+
     trap - EXIT
     set +e
-    publish_results "$status"
-    printf '\nPersistent artifacts copied to: %s\n' "$result_run_dir"
-    if (( status != 0 )); then
-        printf 'Code Ocean workflow failed with status %d; partial artifacts were preserved.\n' "$status" >&2
+
+    publish_results "$workflow_status"
+    publish_status="$?"
+
+    if (( workflow_status != 0 )); then
+        final_status="$workflow_status"
+    elif (( publish_status != 0 )); then
+        final_status="$publish_status"
+    else
+        final_status=0
     fi
-    exit "$status"
+
+    # Replace the old reporting blocks with this:
+    if (( workflow_status == 0 && publish_status == 0 )); then
+        printf '\nCode Ocean workflow and result publication completed successfully.\n'
+        printf 'Persistent artifacts copied to: %s\n' "$result_run_dir"
+
+    elif (( workflow_status != 0 )); then
+        if (( publish_status == 0 )); then
+            printf '\nAvailable partial artifacts copied to: %s\n' "$result_run_dir"
+        else
+            printf '\nCode Ocean result publication also encountered an error; inspect %s and the temporary project %s.\n' \
+                "$result_run_dir" "$work_root" >&2
+        fi
+
+        printf 'Code Ocean workflow failed with status %d; available partial artifacts were published when possible.\n' \
+            "$workflow_status" >&2
+
+    else
+        printf '\nCode Ocean result publication failed; inspect %s and the temporary project %s.\n' \
+            "$result_run_dir" "$work_root" >&2
+        printf 'Scientific workflow completed, but persistent-result publication failed with status %d.\n' \
+            "$publish_status" >&2
+    fi
+
+    exit "$final_status"
 }
 
 trap on_exit EXIT
 
 run_target
 
-printf '\nCode Ocean workflow completed successfully.\n'

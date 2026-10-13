@@ -196,7 +196,7 @@ def sequential_archive(directory):
     - requires ``model.pth`` and ``sequential_best.pth``;
     - requires marker format ``symgen-sequential-best-v1``;
     - reads ``numGens`` from the archive itself rather than imposing the
-      Nature Communications value 11;
+      reference-run value 11;
     - requires RNG/optimizer/trainer/bookkeeping snapshots for every saved
       generator index ``1..numGens``; and
     - requires the cumulative model state to contain exactly zero-based

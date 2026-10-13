@@ -159,11 +159,29 @@ Training/fitting/testing wrappers preserve `CUBLAS_WORKSPACE_CONFIG=:4096:8`; vi
 
 The Code Ocean capsule preserves the validated release source and configuration without modifying the scientific Python code, YAML files, or task wrappers. In the capsule, the release source, configuration, scripts, tests and documentation are stored under `/code`, while the three validated reference input datasets are supplied through Code Ocean's `/data` area.
 
-The existing task wrappers were validated with a project-local layout in which reference inputs are available under `datasets/` and generated products are written under `checkpoints/`, `figures/`, `output/` and `log_files/`. To preserve that exact execution model, the capsule-level run driver creates a temporary working copy under `/scratch`, copies the release files from `/code`, places the reference inputs from `/data` into the working copy's `datasets/` directory, and then invokes the unchanged release workflow from that temporary project root.
+The top-level executable `run` is a Code Ocean platform adapter. It creates a fresh project under `/scratch`, copies the release from `/code`, verifies the exact three Route-A reference datasets from `/data` against their recorded SHA-256 checksums, places them in the staged project's `datasets/` directory, and then invokes the unchanged release wrappers from that temporary project root. The staged project path is kept compatible with the existing recovered-plot path restriction documented above.
 
-Generated products that should persist after the Code Ocean run are copied from the temporary working tree into `/results`. The `/scratch` staging area is therefore only a platform-specific execution workspace; it does not define a second scientific workflow and does not alter the behavior of the supplied task wrappers or configurations.
+For the complete reference workflow, use any of:
 
-Outside Code Ocean, use the task wrappers and `run_all.sh` exactly as documented elsewhere in this README. Inside the Code Ocean capsule, use the capsule-level run entry point so that input staging and persistent-result collection are handled automatically.
+```bash
+./run
+./run all
+./run 17
+```
+
+All three forms delegate to the existing `scripts/run_all.sh`. To reproduce one target together with the prerequisites required from a clean Code Ocean state, use:
+
+```bash
+./run N
+```
+
+where `N` is a task number from 1 through 16. For example, `./run 11` executes Tasks 1, 2, 4 and 11. Each invocation creates a new staged project, so targeted `./run N` calls are **independent reproductions**, not continuation/resume commands that reuse a previous Code Ocean run.
+
+Generated `datasets/`, `checkpoints/`, `figures/`, `output/` and `log_files/` are copied from the staged project into `/results/all/` for the complete workflow or `/results/task_XX/` for a targeted run. Existing result labels are rejected rather than merged. If a scientific task fails, downstream tasks stop and available partial artifacts are copied when possible while preserving the original nonzero workflow status. If the scientific workflow succeeds but persistent-result publication fails, `run` returns a nonzero status rather than reporting success.
+
+The `/scratch` staging area is only a platform-specific execution workspace; it does not define a second scientific workflow. Outside Code Ocean, use the task wrappers and `run_all.sh` exactly as documented elsewhere in this README.
+
+For Route A, the supplied `/data` inputs make the default Code Ocean workflow deterministic with respect to the archived reference dataset selection: Task 1 sees the complete validated set and skips regeneration. For Route B, the speed-tail/regime inspection described below still requires a retained working project if the reviewer wants to inspect a newly discovered basis and then continue that **same** fresh-data realization. Separate targeted `./run N` invocations do not share checkpoints or generated datasets with one another.
 
 ## Reproducibility and reference data
 
