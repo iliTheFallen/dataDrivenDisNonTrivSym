@@ -187,6 +187,14 @@ For Route A, the supplied `/data` inputs make the default Code Ocean workflow de
 
 The equation-shell dataset is produced by the validated generic random shell-sampling procedure. The RNG state used to generate the exact manuscript shell dataset was not preserved. Fresh regeneration follows the same validated procedure but is NOT expected to reproduce identical samples bit-for-bit. The earlier generation task is not seeded by the later training task's configured seed. Stochastic fresh sampling is part of methodological reproduction, not an error or failure.
 
+### Code Ocean hardware and numerical reproducibility
+
+The reference numerical results and figures reported for this benchmark were obtained on an NVIDIA A100-SXM4-80GB GPU. At the time of capsule validation, the public Code Ocean execution environment provided an NVIDIA Tesla T4 with approximately 15 GB of GPU memory. To fit the production response-operator construction within this smaller device memory, the Code Ocean configuration uses a reduced row chunk size compared with the reference calculation.
+
+The sequential discovery procedure is numerically sensitive to floating-point and batching details. Therefore, changes in GPU architecture and memory-adapted batching can lead to a different numerical realization of the same recovered symmetry space. Individual generator diagnostics, the ordering or orientation of recovered basis elements, and downstream benchmark figures may consequently differ slightly from the reference results.
+
+In the validated Code Ocean run, the scientific structure of the discovery was preserved: 11 intrinsic generators were recovered, generator 12 terminated by clean exhaustion of the novelty-restricted space, and the speed-tail grouping retained the same 4/4/3 organization used by the supplied regime configurations (generators 1--4, 5--8, and 9--11, respectively). Thus these hardware-dependent numerical differences do not alter the dimensionality, regime structure, or scientific conclusions of the benchmark.
+
 ### Route A: exact validated input datasets
 
 This release includes the exact validated equation-shell full/train/validation datasets used for the reported numerical experiments under `datasets/`; their filenames, byte sizes and SHA-256 checksums are listed in `RELEASE_MANIFEST.md`. These inputs provide the closest numerical reproduction of the reported experiment.
